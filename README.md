@@ -60,6 +60,13 @@ This installs:
 
 > **Note about "BIOS updates":** Modifying UEFI/BIOS NVRAM directly requires rebooting. Updating `intel-rapl:0` / MSR `0x610` at OS level applies the exact same CPU hardware power limits immediately without rebooting, and `tdp-controllerd` automatically re-applies your active profile after every boot and wake from sleep.
 
+## Build & Install `.deb` Package
+
+```bash
+./scripts/build_deb.sh
+sudo apt install ./dist/tdp-controller_1.0.0_all.deb
+```
+
 ## Tests
 
 ```bash

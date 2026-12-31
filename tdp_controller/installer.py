@@ -62,8 +62,11 @@ def install_gnome_shortcut(binding: str = "<Control><Alt>e") -> tuple[bool, str]
         return False, "gsettings not available on this desktop."
 
     root = get_project_root()
-    cli_path = Path("/usr/local/bin/tdpctl")
-    cmd = f"{cli_path if cli_path.exists() else root / 'tdpctl'} eco"
+    cli_path = next(
+        (p for p in (Path("/usr/bin/tdpctl"), Path("/usr/local/bin/tdpctl")) if p.exists()),
+        root / "tdpctl",
+    )
+    cmd = f"{cli_path} eco"
     base_schema = "org.gnome.settings-daemon.plugins.media-keys"
     item_path = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/tdp-controller-eco/"
     item_schema = f"{base_schema}.custom-keybinding:{item_path}"

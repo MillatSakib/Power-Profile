@@ -139,9 +139,13 @@ class PowerBackend:
                 error="pkexec not found and tdp-controllerd is not running.",
             )
 
-        # Prefer installed daemon script or local helper script
-        if Path(DAEMON_SCRIPT).is_file():
-            cmd = [pkexec, DAEMON_SCRIPT, "--apply-json", json.dumps(payload)]
+        # Prefer installed daemon script (/usr/bin from .deb or /usr/local/bin from install_system.sh)
+        daemon_bin = next(
+            (p for p in ("/usr/bin/tdp-controllerd", DAEMON_SCRIPT) if Path(p).is_file()),
+            None,
+        )
+        if daemon_bin is not None:
+            cmd = [pkexec, daemon_bin, "--apply-json", json.dumps(payload)]
         else:
             cmd = [pkexec, str(self.helper_script), "--apply-json", json.dumps(payload)]
 
