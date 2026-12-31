@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b212d" />
+      <stop offset="50%" stop-color="#10141c" />
+      <stop offset="100%" stop-color="#090b10" />
+    </linearGradient>
+
+    <radialGradient id="topGlow" cx="50%" cy="22%" r="70%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.18" />
+      <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52" />
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.56" />
+    </linearGradient>
+
+    <linearGradient id="arcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <linearGradient id="boltGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="32%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+
+    <filter id="boltGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="4.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <linearGradient id="chipGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e2533" />
+      <stop offset="100%" stop-color="#10141c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer squircle -->
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#bgGrad)" />
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#topGlow)" />
+  <rect x="11" y="11" width="234" height="234" rx="53" fill="none" stroke="url(#rimGrad)" stroke-width="2.5" />
+
+  <!-- Subtle CPU pins -->
+  <g stroke="#2d3648" stroke-width="4.5" stroke-linecap="round">
+    <line x1="92" y1="39" x2="92" y2="53" />
+    <line x1="116" y1="39" x2="116" y2="53" />
+    <line x1="140" y1="39" x2="140" y2="53" />
+    <line x1="164" y1="39" x2="164" y2="53" />
+    <line x1="92" y1="203" x2="92" y2="217" />
+    <line x1="116" y1="203" x2="116" y2="217" />
+    <line x1="140" y1="203" x2="140" y2="217" />
+    <line x1="164" y1="203" x2="164" y2="217" />
+    <line x1="39" y1="92" x2="53" y2="92" />
+    <line x1="39" y1="116" x2="53" y2="116" />
+    <line x1="39" y1="140" x2="53" y2="140" />
+    <line x1="39" y1="164" x2="53" y2="164" />
+    <line x1="203" y1="92" x2="217" y2="92" />
+    <line x1="203" y1="116" x2="217" y2="116" />
+    <line x1="203" y1="140" x2="217" y2="140" />
+    <line x1="203" y1="164" x2="217" y2="164" />
+  </g>
+
+  <!-- Central CPU die housing -->
+  <rect x="57" y="57" width="142" height="142" rx="30" fill="url(#chipGrad)" stroke="rgba(255,255,255,0.10)" stroke-width="2" />
+
+  <!-- Background power gauge track -->
+  <path d="M 85 162 A 54 54 0 1 1 171 162" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7.5" stroke-linecap="round" />
+
+  <!-- Active thermal/power dial arc -->
+  <path d="M 85 162 A 54 54 0 1 1 171 96" fill="none" stroke="url(#arcGrad)" stroke-width="7.5" stroke-linecap="round" />
+
+  <!-- Precision limit marker dot -->
+  <circle cx="171" cy="96" r="4.5" fill="#fef08a" />
+
+  <!-- Hero Power Bolt -->
+  <g filter="url(#boltGlow)">
+    <path d="M 135 84 L 101 133 H 126 L 120 171 L 154 122 H 129 Z"
+          fill="url(#boltGrad)"
+          stroke="#121620"
+          stroke-width="1.4"
+          stroke-linejoin="round" />
+  </g>
+
+  <!-- Bottom status LED dot -->
+  <circle cx="128" cy="184" r="3" fill="#10b981" />
+</svg>

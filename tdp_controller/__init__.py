@@ -1,0 +1,16 @@
+"""Package metadata and shared constants for TDP Controller."""
+
+APP_NAME = "TDP Controller"
+APP_ID = "io.github.sakib.TdpController"
+APP_VERSION = "1.0.0"
+
+SOCKET_DIR = "/run/tdp-controller"
+SOCKET_PATH = "/run/tdp-controller/tdp.sock"
+STATE_FILE = "/etc/tdp-controller/active.json"
+SYSTEM_INSTALL_DIR = "/opt/tdp-controller"
+DAEMON_SCRIPT = "/usr/local/bin/tdp-controllerd"
+CLI_BIN = "/usr/local/bin/tdpctl"
+SERVICE_FILE = "/etc/systemd/system/tdp-controllerd.service"
+SLEEP_HOOK_FILE = "/lib/systemd/system-sleep/tdp-controller"
+POLKIT_ACTION_ID = "io.github.sakib.tdpcontroller.apply"
+POLKIT_FILE = f"/usr/share/polkit-1/actions/{POLKIT_ACTION_ID}.policy"
