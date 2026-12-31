@@ -16,11 +16,10 @@ A native **Python (GTK 4 + Libadwaita + Cairo)** desktop utility for Ubuntu Linu
   - Optional `intel_pstate` controls: `max_perf_pct`, `EPP`, and `no_turbo`
   - Estimated impact preview (Max Draw vs Stock, Temp Delta, UPS Backup Gain)
   - Export / Import profiles as JSON
-- **Instant UPS / Blackout Controls**
-  - One-click **Eco Cut** button (`Ctrl+Alt+E` global GNOME shortcut option)
-  - In-app hotkeys: `Ctrl+1` through `Ctrl+4` switch your first four profiles
-  - Real `UPower` / battery detection for laptops and USB HID UPS units
-  - `tdpctl` CLI for scripts, `apcupsd`, or `NUT` power-loss hooks
+- **Fast Manual Switching**
+  - Click any profile card on **Overview** or press `Ctrl+1` through `Ctrl+4`
+  - Press `Ctrl+Alt+E` inside the app to switch to your default UPS / Eco profile
+  - `tdpctl` CLI for terminal or custom shortcut switching (`tdpctl eco`, `tdpctl apply <profile>`)
 - **Safe Kernel Bridge + Boot Restore**
   - Writes through Linux kernel `intel-rapl:0` powercap sysfs (never unsafe `wrmsr` writes that could risk setting MSR `0x610` bit 63 Lock)
   - Reads MSR `0x610` strictly read-only to report exact register hex and lock status
@@ -46,7 +45,7 @@ tdpctl restore
 
 ## Enable Passwordless Switching & Boot Restore (Recommended)
 
-Click **Install Daemon** inside **Outage Rules** or **BIOS & Log**, or run once in a terminal:
+Click **Install System Daemon** inside **BIOS & Log**, or run once in a terminal:
 ```bash
 sudo ./scripts/install_system.sh "$(id -gn)"
 ```

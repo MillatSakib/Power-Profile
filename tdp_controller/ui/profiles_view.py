@@ -258,7 +258,7 @@ class ProfilesView(Gtk.ScrolledWindow):
         self.outage_switch.add_css_class("tdp-switch")
         self.outage_switch.set_valign(Gtk.Align.CENTER)
         outage_box.append(self.outage_switch)
-        outage_box.append(make_label("Use for AC power outage auto-switch", ["field-label"]))
+        outage_box.append(make_label("Mark as default UPS / Eco profile (Ctrl+Alt+E)", ["field-label"]))
         sw_row.append(outage_box)
         editor.append(sw_row)
 

@@ -194,7 +194,7 @@ Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_SIZE}
 Depends: python3, python3-gi, python3-cairo, python3-psutil, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0, librsvg2-common, pkexec, systemd
-Recommends: msr-tools, upower
+Recommends: msr-tools
 Maintainer: Sakib <sakib@localhost>
 Description: Native GTK4 CPU TDP & PL1/PL2 Power Profile Controller
  Desktop utility for Ubuntu Linux to monitor live CPU wattage, core clocks,

@@ -83,28 +83,6 @@ headerbar.tdp-header windowcontrols button {
 .dot-rose { background-color: #f43f5e; }
 .dot-slate { background-color: #94a3b8; }
 
-button.pill-toggle {
-  background-color: #15181e;
-  background-image: none;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 999px;
-  color: #cbd5e1;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 12px;
-  min-height: 30px;
-  box-shadow: none;
-}
-button.pill-toggle:hover {
-  background-color: #212630;
-  color: #f1f3f7;
-}
-button.pill-toggle.is-battery {
-  background-color: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.42);
-  color: #f59e0b;
-}
-
 button.btn-eco {
   background-color: rgba(16, 185, 129, 0.14);
   background-image: none;
@@ -227,41 +205,6 @@ button.nav-item.active image {
 .view-subtitle {
   color: #9aa2b1;
   font-size: 13px;
-}
-
-/* Outage banner */
-.outage-banner {
-  background-color: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.36);
-  border-radius: 10px;
-  padding: 10px 15px;
-  color: #f59e0b;
-  font-size: 12.5px;
-  font-weight: 500;
-}
-button.banner-action {
-  background-color: transparent;
-  background-image: none;
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  border-radius: 6px;
-  color: #f59e0b;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 11px;
-  box-shadow: none;
-}
-button.banner-action:hover {
-  background-color: rgba(245, 158, 11, 0.18);
-}
-
-/* Daemon warning strip */
-.daemon-banner {
-  background-color: rgba(56, 189, 248, 0.11);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: 10px;
-  padding: 10px 15px;
-  color: #cbd5e1;
-  font-size: 12.5px;
 }
 
 /* Segmented polling control */
@@ -876,25 +819,6 @@ headerbar.tdp-header windowcontrols button {
 .dot-rose { background-color: #e11d48; }
 .dot-slate { background-color: #64748b; }
 
-button.pill-toggle {
-  background-color: #ffffff;
-  background-image: none;
-  border: 1px solid rgba(15, 23, 42, 0.15);
-  border-radius: 999px;
-  color: #374151;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 12px;
-  min-height: 30px;
-  box-shadow: none;
-}
-button.pill-toggle:hover { background-color: #ebeff5; color: #111827; }
-button.pill-toggle.is-battery {
-  background-color: rgba(217, 119, 6, 0.12);
-  border-color: rgba(217, 119, 6, 0.45);
-  color: #b45309;
-}
-
 button.btn-eco {
   background-color: rgba(5, 150, 105, 0.12);
   background-image: none;
@@ -970,36 +894,6 @@ button.nav-item.active image { color: #0284c7; }
 .main-content { background-color: #f7f8fb; padding: 16px 24px 18px; }
 .view-title { color: #111827; font-size: 21px; font-weight: 700; letter-spacing: -0.35px; }
 .view-subtitle { color: #4b5563; font-size: 13px; }
-
-.outage-banner {
-  background-color: rgba(217, 119, 6, 0.12);
-  border: 1px solid rgba(217, 119, 6, 0.36);
-  border-radius: 10px;
-  padding: 10px 15px;
-  color: #b45309;
-  font-size: 12.5px;
-  font-weight: 500;
-}
-button.banner-action {
-  background-color: transparent;
-  background-image: none;
-  border: 1px solid rgba(217, 119, 6, 0.5);
-  border-radius: 6px;
-  color: #b45309;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 11px;
-  box-shadow: none;
-}
-
-.daemon-banner {
-  background-color: rgba(2, 132, 199, 0.10);
-  border: 1px solid rgba(2, 132, 199, 0.25);
-  border-radius: 10px;
-  padding: 10px 15px;
-  color: #1f2937;
-  font-size: 12.5px;
-}
 
 .seg-group {
   background-color: #ebeff5;

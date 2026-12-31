@@ -21,10 +21,8 @@ from tdp_controller import APP_NAME
 from tdp_controller.backend import ApplyResult, PowerBackend
 from tdp_controller.config import AppConfig, LogEntry, PowerProfile
 from tdp_controller.hardware import TelemetryReader, discover_hardware, encode_msr_0x610
-from tdp_controller.installer import install_gnome_shortcut, run_daemon_installer
-from tdp_controller.power_monitor import PowerMonitor, PowerSupplyStatus
+from tdp_controller.installer import run_daemon_installer
 from tdp_controller.ui.logs_view import LogsView
-from tdp_controller.ui.outage_view import OutageView
 from tdp_controller.ui.overview_view import OverviewView
 from tdp_controller.ui.profiles_view import ProfilesView
 from tdp_controller.ui.theme import DARK_CSS, LIGHT_CSS
@@ -58,11 +56,7 @@ class TdpMainWindow(Adw.ApplicationWindow):
             self.cfg.active_profile_id = matched.id
             self.cfg.selected_profile_id = matched.id
 
-        # Power monitor & state
-        self.power_monitor = PowerMonitor(on_transition=self._on_real_ac_transition)
-        self._ps = self.power_monitor.last_status
-        self._on_ups_mode = self._ps.has_battery_or_ups and not self._ps.ac_online
-        self._restore_timer_id: int | None = None
+        # Runtime state
         self._last_sync_ts = time.monotonic()
         self._last_sync_latency_str = "Live"
         self._applying = False
@@ -115,28 +109,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
         content_col.set_hexpand(True)
         content_col.set_vexpand(True)
 
-        # Outage Banner (visible in UPS / Eco Cut state)
-        self._outage_banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self._outage_banner.add_css_class("outage-banner")
-        self._outage_banner.set_margin_start(24)
-        self._outage_banner.set_margin_end(24)
-        self._outage_banner.set_margin_top(16)
-        self._outage_banner.set_visible(False)
-        warn_ic = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
-        warn_ic.set_pixel_size(16)
-        self._outage_banner.append(warn_ic)
-        self._outage_lbl = make_label(
-            "UPS / Emergency Eco active — CPU wattage capped for extended battery backup.",
-            [],
-        )
-        self._outage_lbl.set_hexpand(True)
-        self._outage_banner.append(self._outage_lbl)
-        rest_btn = Gtk.Button(label="Restore AC")
-        rest_btn.add_css_class("banner-action")
-        rest_btn.connect("clicked", lambda _b: self._restore_ac_profile())
-        self._outage_banner.append(rest_btn)
-        content_col.append(self._outage_banner)
-
         # Stacked 4 Views
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
@@ -158,14 +130,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
             on_duplicate_profile=self._duplicate_profile,
             on_delete_profile=self._delete_profile,
         )
-        self.outage_view = OutageView(
-            get_config=lambda: self.cfg,
-            on_rules_changed=self._on_rules_changed,
-            on_eco_cut=self.trigger_eco_cut,
-            on_restore_ac=self._restore_ac_profile,
-            on_register_hotkey=self._register_hotkey,
-            on_install_daemon=self._install_daemon,
-        )
         self.logs_view = LogsView(
             hw=self.hw,
             get_config=lambda: self.cfg,
@@ -177,7 +141,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
 
         self.stack.add_named(self.overview_view, "overview")
         self.stack.add_named(self.profiles_view, "profiles")
-        self.stack.add_named(self.outage_view, "outage")
         self.stack.add_named(self.logs_view, "logs")
         content_col.append(self.stack)
 
@@ -193,7 +156,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
         self._apply_theme(self.cfg.theme)
         self.overview_view.sync_poll_selection(self._poll_ms)
         self._refresh_all_lists()
-        self._update_ac_pill()
         self._sample_once()
         GLib.timeout_add(220, self._warmup_second_sample)
         self._restart_poll_timer()
@@ -231,34 +193,10 @@ class TdpMainWindow(Adw.ApplicationWindow):
         left.append(hw_row)
         hb.pack_start(left)
 
-        # Right controls: AC pill, Eco Cut, Theme toggle
+        # Right controls: Theme toggle
         right = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         right.set_margin_end(4)
         right.set_valign(Gtk.Align.CENTER)
-
-        self._ac_btn = Gtk.Button()
-        self._ac_btn.add_css_class("pill-toggle")
-        ac_inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
-        self._ac_dot = make_status_dot("status-online")
-        self._ac_lbl = make_label("AC Online", [])
-        ac_inner.append(self._ac_dot)
-        ac_inner.append(self._ac_lbl)
-        self._ac_btn.set_child(ac_inner)
-        self._ac_btn.set_tooltip_text("Toggle UPS / AC mode (switches power profile)")
-        self._ac_btn.connect("clicked", self._on_ac_pill_clicked)
-        right.append(self._ac_btn)
-
-        eco_btn = Gtk.Button()
-        eco_btn.add_css_class("btn-eco")
-        eco_in = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        eco_ic = Gtk.Image.new_from_icon_name("system-shutdown-symbolic")
-        eco_ic.set_pixel_size(14)
-        eco_in.append(eco_ic)
-        eco_in.append(make_label("Eco Cut", []))
-        eco_btn.set_child(eco_in)
-        eco_btn.set_tooltip_text("Instant emergency UPS power cap (Ctrl+Alt+E)")
-        eco_btn.connect("clicked", lambda _b: self.trigger_eco_cut())
-        right.append(eco_btn)
 
         self._theme_btn = Gtk.Button(icon_name="weather-clear-night-symbolic")
         self._theme_btn.add_css_class("header-icon-btn")
@@ -280,7 +218,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
         nav_items = [
             ("overview", "view-grid-symbolic", "Overview", False),
             ("profiles", "preferences-other-symbolic", "Profiles", True),
-            ("outage", "security-high-symbolic", "Outage Rules", False),
             ("logs", "utilities-terminal-symbolic", "BIOS & Log", False),
         ]
         for view_id, icon_name, label_txt, show_count in nav_items:
@@ -348,9 +285,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
         self._set_nav_active(view_id)
         if view_id == "profiles":
             self.profiles_view.refresh()
-        elif view_id == "outage":
-            self._daemon_online = self.backend.is_daemon_online()
-            self.outage_view.refresh(self._daemon_online, self._ps)
         elif view_id == "logs":
             self._daemon_online = self.backend.is_daemon_online()
             self.logs_view.refresh(self._daemon_online, self._msr_locked)
@@ -387,25 +321,7 @@ class TdpMainWindow(Adw.ApplicationWindow):
         self._update_sidebar_summary()
         self.overview_view.rebuild_quick_profiles(self.cfg)
         self.profiles_view.refresh()
-        self.outage_view.refresh(self._daemon_online, self._ps)
         self.logs_view.refresh(self._daemon_online, self._msr_locked)
-
-    def _update_ac_pill(self) -> None:
-        for cls in ("status-online", "status-warning"):
-            self._ac_dot.remove_css_class(cls)
-            self._hw_dot.remove_css_class(cls)
-        if self._on_ups_mode:
-            self._ac_btn.add_css_class("is-battery")
-            self._ac_dot.add_css_class("status-warning")
-            self._hw_dot.add_css_class("status-warning")
-            self._ac_lbl.set_text("On UPS / Eco")
-            self._outage_banner.set_visible(True)
-        else:
-            self._ac_btn.remove_css_class("is-battery")
-            self._ac_dot.add_css_class("status-online")
-            self._hw_dot.add_css_class("status-online")
-            self._ac_lbl.set_text("AC Online")
-            self._outage_banner.set_visible(False)
 
     def _show_toast(self, message: str, kind: str = "ok") -> None:
         for cls in ("status-online", "status-warning", "status-danger"):
@@ -472,52 +388,11 @@ class TdpMainWindow(Adw.ApplicationWindow):
             self._sb_sync_lbl.set_text("Live" if self._daemon_online else "Read-only")
         else:
             self._sb_sync_lbl.set_text(f"{age}s ago")
-
-        ps = self.power_monitor.poll()
-        self._ps = ps
-        self.outage_view.update_power_supply(ps)
         return True
 
-    def _on_real_ac_transition(self, ac_online: bool, ps: PowerSupplyStatus) -> None:
-        GLib.idle_add(self._handle_ac_transition_ui, ac_online, ps)
-
-    def _handle_ac_transition_ui(self, ac_online: bool, ps: PowerSupplyStatus) -> bool:
-        if self._restore_timer_id is not None:
-            GLib.source_remove(self._restore_timer_id)
-            self._restore_timer_id = None
-        if not ac_online and self.cfg.ac_loss_auto:
-            self._on_ups_mode = True
-            self._update_ac_pill()
-            outage = self.cfg.get_outage_profile()
-            self.apply_profile_by_id(outage.id, "AC Loss Auto")
-        elif ac_online and self.cfg.ac_restore_auto:
-            delay_s = self.cfg.restore_delay_sec
-            self._show_toast(f"AC returned — restoring profile in {delay_s}s…", "warn")
-            self._restore_timer_id = GLib.timeout_add_seconds(delay_s, self._delayed_restore)
-        return False
-
-    def _delayed_restore(self) -> bool:
-        self._restore_timer_id = None
-        self._restore_ac_profile(trigger="AC Return Auto")
-        return False
-
-    def _on_ac_pill_clicked(self, _btn: Gtk.Button) -> None:
-        if self._on_ups_mode:
-            self._restore_ac_profile(trigger="AC Return")
-        else:
-            self.trigger_eco_cut(trigger="UPS Mode")
-
     def trigger_eco_cut(self, trigger: str = "Eco Cut") -> None:
-        self._on_ups_mode = True
-        self._update_ac_pill()
         eco = self.cfg.get_outage_profile()
         self.apply_profile_by_id(eco.id, trigger)
-
-    def _restore_ac_profile(self, trigger: str = "AC Restore") -> None:
-        self._on_ups_mode = False
-        self._update_ac_pill()
-        target = self.cfg.get_restore_profile()
-        self.apply_profile_by_id(target.id, trigger)
 
     def apply_profile_by_id(self, profile_id: str, trigger: str = "Manual") -> None:
         prof = self.cfg.get_profile(profile_id)
@@ -598,7 +473,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
         if updated.outage_default:
             for p in self.cfg.profiles:
                 p.outage_default = False
-            self.cfg.ac_loss_target_id = updated.id
 
         for idx, p in enumerate(self.cfg.profiles):
             if p.id == updated.id:
@@ -672,13 +546,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
         self._refresh_all_lists()
         self._show_toast(f'Deleted "{target.name if target else "profile"}".', "ok")
 
-    def _on_rules_changed(self) -> None:
-        self.cfg.save()
-
-    def _register_hotkey(self) -> None:
-        ok, msg = install_gnome_shortcut("<Control><Alt>e")
-        self._show_toast(msg, "ok" if ok else "err")
-
     def _install_daemon(self) -> None:
         self._show_toast("Opening authentication prompt to install tdp-controllerd…", "warn")
 
@@ -694,7 +561,6 @@ class TdpMainWindow(Adw.ApplicationWindow):
             st = self.backend.daemon_status()
             if st and st.get("msr_locked") is not None:
                 self._msr_locked = bool(st["msr_locked"])
-        self.outage_view.update_daemon_status(self._daemon_online)
         self.logs_view.refresh(self._daemon_online, self._msr_locked)
         self._show_toast(msg, "ok" if ok else "err")
         return False
@@ -774,7 +640,7 @@ class TdpMainWindow(Adw.ApplicationWindow):
         return False
 
     def _on_close(self, _win: Gtk.Window) -> bool:
-        for tid in (self._poll_timer_id, self._sync_timer_id, self._restore_timer_id, self._toast_timer_id):
+        for tid in (self._poll_timer_id, self._sync_timer_id, self._toast_timer_id):
             if tid is not None:
                 GLib.source_remove(tid)
         self.cfg.save()

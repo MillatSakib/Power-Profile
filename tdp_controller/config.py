@@ -21,8 +21,6 @@ TAU_MIN_S = 1
 TAU_MAX_S = 128
 MAX_PERF_MIN_PCT = 20
 MAX_PERF_MAX_PCT = 100
-RESTORE_DELAY_MIN_S = 3
-RESTORE_DELAY_MAX_S = 60
 
 VALID_COLORS = ("emerald", "amber", "sky", "rose", "slate")
 COLOR_HEX = {
@@ -307,11 +305,6 @@ class AppConfig:
     profiles: list[PowerProfile] = field(default_factory=list)
     active_profile_id: str = "balanced"
     selected_profile_id: str = "balanced"
-    ac_loss_auto: bool = True
-    ac_restore_auto: bool = True
-    ac_loss_target_id: str = "outage"
-    ac_restore_target_id: str = "balanced"
-    restore_delay_sec: int = 10
     theme: str = "dark"
     poll_interval_ms: int = 1000
     logs: list[LogEntry] = field(default_factory=list)
@@ -335,14 +328,6 @@ class AppConfig:
             self.active_profile_id = self.profiles[0].id
         if self.selected_profile_id not in ids:
             self.selected_profile_id = self.active_profile_id
-        if self.ac_loss_target_id not in ids:
-            outage = next((p.id for p in self.profiles if p.outage_default), self.profiles[-1].id)
-            self.ac_loss_target_id = outage
-        if self.ac_restore_target_id not in ids:
-            self.ac_restore_target_id = self.profiles[0].id
-        self.restore_delay_sec = _clamp_int(
-            self.restore_delay_sec, RESTORE_DELAY_MIN_S, RESTORE_DELAY_MAX_S, 10
-        )
         if self.theme not in ("dark", "light"):
             self.theme = "dark"
         if self.poll_interval_ms not in (500, 1000, 2000):
@@ -371,13 +356,12 @@ class AppConfig:
 
     def get_outage_profile(self) -> PowerProfile:
         return (
-            self.get_profile(self.ac_loss_target_id)
-            or next((p for p in self.profiles if p.outage_default), None)
+            next((p for p in self.profiles if p.outage_default), None)
             or min(self.profiles, key=lambda x: x.pl1)
         )
 
     def get_restore_profile(self) -> PowerProfile:
-        return self.get_profile(self.ac_restore_target_id) or self.profiles[0]
+        return max(self.profiles, key=lambda x: x.pl1)
 
     def add_log(self, entry: LogEntry) -> None:
         self.logs.insert(0, entry)
@@ -390,11 +374,6 @@ class AppConfig:
             "profiles": [p.to_dict() for p in self.profiles],
             "active_profile_id": self.active_profile_id,
             "selected_profile_id": self.selected_profile_id,
-            "ac_loss_auto": self.ac_loss_auto,
-            "ac_restore_auto": self.ac_restore_auto,
-            "ac_loss_target_id": self.ac_loss_target_id,
-            "ac_restore_target_id": self.ac_restore_target_id,
-            "restore_delay_sec": self.restore_delay_sec,
             "theme": self.theme,
             "poll_interval_ms": self.poll_interval_ms,
             "logs": [e.to_dict() for e in self.logs],
@@ -416,11 +395,6 @@ class AppConfig:
             profiles=profiles,
             active_profile_id=str(data.get("active_profile_id", "balanced")),
             selected_profile_id=str(data.get("selected_profile_id", "balanced")),
-            ac_loss_auto=bool(data.get("ac_loss_auto", True)),
-            ac_restore_auto=bool(data.get("ac_restore_auto", True)),
-            ac_loss_target_id=str(data.get("ac_loss_target_id", "outage")),
-            ac_restore_target_id=str(data.get("ac_restore_target_id", "balanced")),
-            restore_delay_sec=data.get("restore_delay_sec", 10),
             theme=str(data.get("theme", "dark")),
             poll_interval_ms=int(data.get("poll_interval_ms", 1000))
             if str(data.get("poll_interval_ms", 1000)).isdigit()
